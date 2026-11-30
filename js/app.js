@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (data?.tracks?.items) {
       UI.renderTracks(data.tracks.items, false, false);
     } else {
-      grid.innerHTML = '<p style="color: var(--text-secondary);">No results found.</p>';
+      grid.innerHTML = `<p style="color: var(--text-secondary);">${data?.error || 'No results found.'}</p>`;
     }
   }
 
