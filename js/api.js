@@ -49,11 +49,21 @@ const SpotifyAPI = {
     return this.request(`/me/player/recently-played?limit=${limit}`);
   },
 
-  searchCatalog(query, limit = 30) {
+async searchCatalog(query, maxResults = 30) {
     const encoded = encodeURIComponent(query);
-    return this.request(`/search?q=${encoded}&type=track&limit=${limit}`);
-  },
+    let combinedItems = [];
 
+    for (let offset = 0; offset < maxResults; offset += 10) {
+      const page = await this.request(
+        `/search?q=${encoded}&type=track&limit=10&offset=${offset}`
+      );
+      const items = page?.tracks?.items || [];
+      combinedItems = combinedItems.concat(items);
+      if (items.length < 10) break;
+    }
+
+    return { tracks: { items: combinedItems } };
+  },
   async getAllUserPlaylists() {
     let allPlaylists = [];
     let nextUrl = `${CONFIG.API_BASE}/me/playlists?limit=50`;
