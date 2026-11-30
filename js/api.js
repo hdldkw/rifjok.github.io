@@ -49,21 +49,26 @@ const SpotifyAPI = {
     return this.request(`/me/player/recently-played?limit=${limit}`);
   },
 
-async searchCatalog(query, maxResults = 30) {
+  async searchCatalog(query) {
     const encoded = encodeURIComponent(query);
-    let combinedItems = [];
+    const token = await SpotifyAuth.getValidToken();
+    if (!token) return { error: 'No valid access token. Try signing out and back in.' };
 
-    for (let offset = 0; offset < maxResults; offset += 10) {
-      const page = await this.request(
-        `/search?q=${encoded}&type=track&limit=10&offset=${offset}`
-      );
-      const items = page?.tracks?.items || [];
-      combinedItems = combinedItems.concat(items);
-      if (items.length < 10) break;
+    const res = await fetch(
+      `${CONFIG.API_BASE}/search?q=${encoded}&type=track&limit=10`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const msg = data?.error?.message || `HTTP ${res.status}`;
+      console.error('Spotify Search Error:', res.status, data);
+      return { error: msg };
     }
 
-    return { tracks: { items: combinedItems } };
+    return data;
   },
+
   async getAllUserPlaylists() {
     let allPlaylists = [];
     let nextUrl = `${CONFIG.API_BASE}/me/playlists?limit=50`;
@@ -122,15 +127,20 @@ async searchCatalog(query, maxResults = 30) {
 
   checkLikedTracks(trackIds) {
     if (!trackIds.length) return Promise.resolve([]);
-    return this.request(`/me/tracks/contains?ids=${trackIds.slice(0, 50).join(',')}`);
+    const uris = trackIds.slice(0, 40).map(id => `spotify:track:${id}`).join(',');
+    return this.request(`/me/library/contains?uris=${encodeURIComponent(uris)}`);
   },
 
   saveTrack(trackId) {
-    return this.request(`/me/tracks?ids=${trackId}`, { method: 'PUT' });
+    return this.request(`/me/library?uris=${encodeURIComponent(`spotify:track:${trackId}`)}`, {
+      method: 'PUT'
+    });
   },
 
   removeTrack(trackId) {
-    return this.request(`/me/tracks?ids=${trackId}`, { method: 'DELETE' });
+    return this.request(`/me/library?uris=${encodeURIComponent(`spotify:track:${trackId}`)}`, {
+      method: 'DELETE'
+    });
   },
 
   async startSDKPlayback(deviceId, uris, offsetIndex = 0) {
