@@ -1,6 +1,8 @@
 const ICONS = {
   play: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
-  pause: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
+  pause: '<svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+  playLarge: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+  pauseLarge: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>'
 };
 
 const PremiumPlayer = {
@@ -16,6 +18,7 @@ const PremiumPlayer = {
   currentQueue: [],
   currentIndex: 0,
   lastTrackUri: null,
+  lastColorUrl: null,
   silentAudio: null,
 
   createSilentWavUrl(seconds = 10) {
@@ -44,7 +47,6 @@ const PremiumPlayer = {
     writeStr(36, 'data');
     view.setUint32(40, numSamples, true);
 
-    // 128 is digital silence for 8-bit unsigned PCM WAV
     new Uint8Array(buffer, 44).fill(128);
 
     const blob = new Blob([buffer], { type: 'audio/wav' });
@@ -86,6 +88,70 @@ const PremiumPlayer = {
         this.silentAudio.pause();
       }
     }
+  },
+
+  applyAmbientColor(imageUrl) {
+    if (!imageUrl || imageUrl === this.lastColorUrl) return;
+    this.lastColorUrl = imageUrl;
+
+    const applyRgb = (r, g, b) => {
+      const bgGlow = document.getElementById('bg-glow');
+      const npAmbient = document.getElementById('np-ambient-bg');
+      document.documentElement.style.setProperty('--player-accent', `rgb(${r}, ${g}, ${b})`);
+
+      if (bgGlow) {
+        bgGlow.style.background = `radial-gradient(circle, rgba(${r}, ${g}, ${b}, 0.34) 0%, transparent 70%)`;
+      }
+      if (npAmbient) {
+        npAmbient.style.background = `radial-gradient(circle at 50% 28%, rgba(${r}, ${g}, ${b}, 0.55) 0%, rgba(6, 6, 9, 0.97) 70%)`;
+      }
+    };
+
+    const img = new Image();
+    img.crossOrigin = 'Anonymous';
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 24;
+        canvas.height = 24;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 24, 24);
+        const data = ctx.getImageData(0, 0, 24, 24).data;
+
+        let rTotal = 0;
+        let gTotal = 0;
+        let bTotal = 0;
+        let count = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const brightness = (r + g + b) / 3;
+          // Skip near-black and blown-out white pixels for richer color
+          if (brightness > 25 && brightness < 235) {
+            rTotal += r;
+            gTotal += g;
+            bTotal += b;
+            count++;
+          }
+        }
+
+        if (count > 0) {
+          applyRgb(
+            Math.round(rTotal / count),
+            Math.round(gTotal / count),
+            Math.round(bTotal / count)
+          );
+        } else {
+          applyRgb(123, 44, 191);
+        }
+      } catch (e) {
+        applyRgb(123, 44, 191);
+      }
+    };
+    img.onerror = () => applyRgb(123, 44, 191);
+    img.src = imageUrl;
   },
 
   initSDK() {
@@ -144,25 +210,20 @@ const PremiumPlayer = {
 
         const coverUrl = currentTrack.album.images[0]?.url || 'assets/logo.svg';
         const artistText = currentTrack.artists.map(a => a.name).join(', ');
+        const albumName = currentTrack.album?.name || 'SONGZ Archive';
 
-        document.getElementById('player-bar').classList.remove('hidden');
-        document.getElementById('player-cover').src = coverUrl;
-        document.getElementById('player-title').textContent = currentTrack.name;
-        document.getElementById('player-artist').textContent = artistText;
-        document.getElementById('play-pause-btn').innerHTML = this.isPaused ? ICONS.play : ICONS.pause;
-        document.getElementById('duration-time').textContent = this.formatTime(this.duration);
+        this.syncTrackDisplay(currentTrack.name, artistText, albumName, coverUrl);
+        this.applyAmbientColor(coverUrl);
         this.updateProgressUI();
-
         this.syncSilentAnchor(!this.isPaused);
 
-        // Re-assert MediaSession twice after Spotify's iframe finishes initializing the track
         [150, 600].forEach((delay) => {
           setTimeout(() => {
             this.setupMediaSession();
             this.updateMediaSession(
               currentTrack.name,
               artistText,
-              currentTrack.album?.name || 'SONGZ',
+              albumName,
               currentTrack.album?.images || []
             );
           }, delay);
@@ -189,6 +250,25 @@ const PremiumPlayer = {
     }
 
     this.bindUIControls();
+  },
+
+  syncTrackDisplay(title, artist, album, coverUrl) {
+    document.getElementById('player-bar').classList.remove('hidden');
+    document.getElementById('player-cover').src = coverUrl;
+    document.getElementById('player-title').textContent = title;
+    document.getElementById('player-artist').textContent = artist;
+    document.getElementById('play-pause-btn').innerHTML = this.isPaused ? ICONS.play : ICONS.pause;
+    document.getElementById('duration-time').textContent = this.formatTime(this.duration);
+
+    const npCover = document.getElementById('np-cover');
+    if (npCover) {
+      npCover.src = coverUrl;
+      document.getElementById('np-title').textContent = title;
+      document.getElementById('np-artist').textContent = artist;
+      document.getElementById('np-album-name').textContent = album;
+      document.getElementById('np-play-pause-btn').innerHTML = this.isPaused ? ICONS.playLarge : ICONS.pauseLarge;
+      document.getElementById('np-duration-time').textContent = this.formatTime(this.duration);
+    }
   },
 
   setupMediaSession() {
@@ -262,26 +342,56 @@ const PremiumPlayer = {
     const volumeSlider = document.getElementById('volume-slider');
     const closeBtn = document.getElementById('close-player-btn');
 
-    if (shuffleBtn) {
-      shuffleBtn.addEventListener('click', () => this.toggleShuffle());
-    }
+    // Now Playing Overlay Elements
+    const trackTrigger = document.getElementById('player-track-trigger');
+    const npOverlay = document.getElementById('now-playing-overlay');
+    const npCollapseBtn = document.getElementById('np-collapse-btn');
+    const npShuffleBtn = document.getElementById('np-shuffle-btn');
+    const npPrevBtn = document.getElementById('np-prev-btn');
+    const npPlayPauseBtn = document.getElementById('np-play-pause-btn');
+    const npNextBtn = document.getElementById('np-next-btn');
+    const npProgressBar = document.getElementById('np-progress-bar');
 
-    playPauseBtn.addEventListener('click', () => {
-      if (this.player) this.player.togglePlay();
-    });
-
-    prevBtn.addEventListener('click', () => this.skipPrevious());
-    nextBtn.addEventListener('click', () => this.skipNext());
-
-    progressBar.addEventListener('click', (e) => {
+    const handleSeek = (barEl, e) => {
       if (!this.player || !this.duration) return;
-      const rect = progressBar.getBoundingClientRect();
-      const clickPct = (e.clientX - rect.left) / rect.width;
+      const rect = barEl.getBoundingClientRect();
+      const clickPct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const seekMs = Math.floor(clickPct * this.duration);
       this.player.seek(seekMs);
       this.position = seekMs;
       this.updateProgressUI();
+    };
+
+    if (shuffleBtn) shuffleBtn.addEventListener('click', () => this.toggleShuffle());
+    if (npShuffleBtn) npShuffleBtn.addEventListener('click', () => this.toggleShuffle());
+
+    playPauseBtn.addEventListener('click', () => {
+      if (this.player) this.player.togglePlay();
     });
+    if (npPlayPauseBtn) {
+      npPlayPauseBtn.addEventListener('click', () => {
+        if (this.player) this.player.togglePlay();
+      });
+    }
+
+    prevBtn.addEventListener('click', () => this.skipPrevious());
+    nextBtn.addEventListener('click', () => this.skipNext());
+    if (npPrevBtn) npPrevBtn.addEventListener('click', () => this.skipPrevious());
+    if (npNextBtn) npNextBtn.addEventListener('click', () => this.skipNext());
+
+    progressBar.addEventListener('click', (e) => handleSeek(progressBar, e));
+    if (npProgressBar) npProgressBar.addEventListener('click', (e) => handleSeek(npProgressBar, e));
+
+    if (trackTrigger && npOverlay) {
+      trackTrigger.addEventListener('click', () => {
+        npOverlay.classList.remove('hidden');
+      });
+    }
+    if (npCollapseBtn && npOverlay) {
+      npCollapseBtn.addEventListener('click', () => {
+        npOverlay.classList.add('hidden');
+      });
+    }
 
     volumeSlider.addEventListener('input', (e) => {
       if (this.player) this.player.setVolume(parseFloat(e.target.value));
@@ -291,6 +401,7 @@ const PremiumPlayer = {
       if (this.player) this.player.pause();
       this.syncSilentAnchor(false);
       document.getElementById('player-bar').classList.add('hidden');
+      if (npOverlay) npOverlay.classList.add('hidden');
     });
 
     this.progressTimer = setInterval(() => {
@@ -316,11 +427,13 @@ const PremiumPlayer = {
 
   toggleShuffle() {
     this.isShuffled = !this.isShuffled;
-    const shuffleBtn = document.getElementById('shuffle-btn');
-    if (shuffleBtn) {
-      shuffleBtn.classList.toggle('active', this.isShuffled);
-      shuffleBtn.title = this.isShuffled ? 'Shuffle: On' : 'Shuffle: Off';
-    }
+    ['shuffle-btn', 'np-shuffle-btn'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.classList.toggle('active', this.isShuffled);
+        btn.title = this.isShuffled ? 'Shuffle: On' : 'Shuffle: Off';
+      }
+    });
 
     if (!this.originalQueue.length) return;
 
@@ -340,8 +453,16 @@ const PremiumPlayer = {
   updateProgressUI() {
     if (!this.duration) return;
     const pct = (this.position / this.duration) * 100;
+    const formattedPos = this.formatTime(this.position);
+
     document.getElementById('progress-fill').style.width = `${pct}%`;
-    document.getElementById('current-time').textContent = this.formatTime(this.position);
+    document.getElementById('current-time').textContent = formattedPos;
+
+    const npFill = document.getElementById('np-progress-fill');
+    if (npFill) {
+      npFill.style.width = `${pct}%`;
+      document.getElementById('np-current-time').textContent = formattedPos;
+    }
   },
 
   formatTime(ms) {
@@ -360,7 +481,6 @@ const PremiumPlayer = {
       return;
     }
 
-    // Start the 10s silent audio loop inside the tap gesture so Safari grants top-level Control Center ownership
     this.syncSilentAnchor(true);
 
     const safeIndex = Math.max(0, Math.min(startIndex, playableTracks.length - 1));
@@ -382,20 +502,19 @@ const PremiumPlayer = {
 
     const track = this.currentQueue[this.currentIndex];
     const artistText = track.artists.map(a => a.name).join(', ');
+    const coverUrl = track.album?.images?.[0]?.url || 'assets/logo.svg';
+    const albumName = track.album?.name || 'SONGZ Archive';
 
     await this.player.activateElement();
 
-    document.getElementById('player-bar').classList.remove('hidden');
-    document.getElementById('player-cover').src = track.album?.images?.[0]?.url || 'assets/logo.svg';
-    document.getElementById('player-title').textContent = track.name;
-    document.getElementById('player-artist').textContent = artistText;
-    document.getElementById('play-pause-btn').innerHTML = ICONS.pause;
+    this.syncTrackDisplay(track.name, artistText, albumName, coverUrl);
+    this.applyAmbientColor(coverUrl);
 
     this.setupMediaSession();
     this.updateMediaSession(
       track.name,
       artistText,
-      track.album?.name || 'SONGZ',
+      albumName,
       track.album?.images || []
     );
 
