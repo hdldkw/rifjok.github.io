@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/player.css" />
 </head>
 <body>
-  <div class="bg-glow"></div>
+  <div id="bg-glow" class="bg-glow"></div>
 
   <!-- Password Gate Modal -->
   <div id="gate-modal" class="modal hidden">
@@ -151,11 +151,67 @@
     </div>
   </div>
 
+  <!-- Expanded Full-Screen Now Playing View -->
+  <div id="now-playing-overlay" class="now-playing-overlay hidden">
+    <div id="np-ambient-bg" class="np-ambient-bg"></div>
+    <div class="np-container">
+      <div class="np-top-bar">
+        <button id="np-collapse-btn" class="close-player-btn" title="Minimize" aria-label="Minimize Now Playing">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="np-header-label">
+          <span class="np-eyebrow">NOW PLAYING</span>
+          <span id="np-album-name" class="np-album">SONGZ Archive</span>
+        </div>
+        <div style="width: 34px;"></div>
+      </div>
+
+      <div class="np-artwork-wrap">
+        <img id="np-cover" src="assets/logo.svg" alt="Album Artwork" />
+      </div>
+
+      <div class="np-meta">
+        <div id="np-title" class="np-title">Select a song</div>
+        <div id="np-artist" class="np-artist">--</div>
+      </div>
+
+      <div class="np-progress-section">
+        <div id="np-progress-bar" class="progress-bar np-progress-bar">
+          <div id="np-progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="np-time-row">
+          <span id="np-current-time">0:00</span>
+          <span id="np-duration-time">0:00</span>
+        </div>
+      </div>
+
+      <div class="np-controls">
+        <button id="np-shuffle-btn" class="skip-btn np-side-btn" title="Shuffle: Off" aria-label="Shuffle">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+        </button>
+        <button id="np-prev-btn" class="skip-btn np-skip-btn" title="Previous Song" aria-label="Previous Song">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16" rx="1"/></svg>
+        </button>
+        <button id="np-play-pause-btn" class="play-btn np-play-btn" title="Play / Pause" aria-label="Play or Pause">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <button id="np-next-btn" class="skip-btn np-skip-btn" title="Next Song" aria-label="Next Song">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16" rx="1"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Sticky Bottom Full-Track Premium Player -->
   <footer id="player-bar" class="player-bar hidden">
     <div class="player-content">
-      <div class="player-track">
-        <img id="player-cover" src="assets/logo.svg" alt="Cover" />
+      <div id="player-track-trigger" class="player-track" title="Expand Now Playing">
+        <div class="player-cover-box">
+          <img id="player-cover" src="assets/logo.svg" alt="Cover" />
+          <div class="expand-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          </div>
+        </div>
         <div>
           <div id="player-title" class="player-title">Select a song</div>
           <div id="player-artist" class="player-artist">--</div>
