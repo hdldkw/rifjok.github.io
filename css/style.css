@@ -29,6 +29,27 @@ body {
   display: none !important;
 }
 
+/* Custom Vector Icons */
+.ui-icon {
+  width: 17px;
+  height: 17px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.ui-icon-sm {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.modal-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Navbar */
 .navbar {
   position: sticky;
@@ -92,6 +113,9 @@ body {
   cursor: pointer;
   transition: 0.2s;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .tab-btn:hover {
@@ -110,6 +134,9 @@ body {
 }
 
 .sdk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-secondary);
@@ -117,6 +144,14 @@ body {
   border: 1px solid var(--border-subtle);
   padding: 5px 12px;
   border-radius: 50px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
 }
 
 .sdk-badge.ready {
@@ -155,6 +190,7 @@ body {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   transition: all 0.25s ease;
   box-shadow: 0 4px 20px rgba(123, 44, 191, 0.4);
@@ -180,6 +216,9 @@ body {
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   transition: 0.2s;
 }
 
@@ -387,7 +426,6 @@ body {
   backdrop-filter: blur(6px);
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
-  font-size: 1.05rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -432,8 +470,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  font-size: 1.1rem;
   box-shadow: 0 0 20px rgba(181, 101, 255, 0.8);
 }
 
@@ -467,12 +503,18 @@ body {
 .badge-preview {
   color: var(--purple-neon);
   font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .ext-link {
   color: #fff;
   text-decoration: none;
   opacity: 0.8;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .ext-link:hover {
