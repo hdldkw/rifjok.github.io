@@ -70,10 +70,9 @@
   background: transparent;
   color: var(--text-primary);
   border: 1px solid var(--border-subtle);
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  font-size: 0.85rem;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -87,16 +86,26 @@
   transform: scale(1.08);
 }
 
+.skip-btn.active {
+  background: rgba(181, 101, 255, 0.22);
+  border-color: var(--purple-neon);
+  color: var(--purple-neon);
+  box-shadow: 0 0 12px rgba(181, 101, 255, 0.55);
+}
+
 .play-btn {
   background: var(--purple-neon);
   color: #060609;
   border: none;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  font-weight: 800;
   cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.15s ease;
+  box-shadow: 0 0 16px rgba(181, 101, 255, 0.45);
 }
 
 .play-btn:hover {
@@ -131,7 +140,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 .volume-control input[type="range"] {
@@ -148,7 +157,9 @@
   height: 34px;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: 0.2s;
   flex-shrink: 0;
 }
