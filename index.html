@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SONGZ</title>
+  <title>SONGZ // Sound Archive</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -151,7 +151,33 @@
     </div>
   </div>
 
-  <!-- Expanded Full-Screen Now Playing View -->
+  <!-- Sleep Timer Modal -->
+  <div id="sleep-modal" class="modal hidden">
+    <div class="modal-card gate-card">
+      <div class="modal-header">
+        <h3 class="modal-title-row">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span>Sleep Timer</span>
+        </h3>
+        <button id="close-sleep-btn" class="close-player-btn" aria-label="Close Sleep Timer">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p id="sleep-status-desc" class="modal-desc">
+        Audio will gently fade out and pause when the timer ends.
+      </p>
+      <div class="sleep-options-grid">
+        <button class="sleep-option-btn" data-minutes="15">15 Minutes</button>
+        <button class="sleep-option-btn" data-minutes="30">30 Minutes</button>
+        <button class="sleep-option-btn" data-minutes="45">45 Minutes</button>
+        <button class="sleep-option-btn" data-minutes="60">1 Hour</button>
+        <button class="sleep-option-btn" data-minutes="eot">End of Current Track</button>
+        <button id="sleep-cancel-btn" class="sleep-option-btn sleep-cancel hidden">Turn Off Timer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expanded Full-Screen Now Playing View with Synced Lyrics -->
   <div id="now-playing-overlay" class="now-playing-overlay hidden">
     <div id="np-ambient-bg" class="np-ambient-bg"></div>
     <div class="np-container">
@@ -163,11 +189,26 @@
           <span class="np-eyebrow">NOW PLAYING</span>
           <span id="np-album-name" class="np-album">SONGZ Archive</span>
         </div>
-        <div style="width: 34px;"></div>
+        <div class="np-top-actions">
+          <button id="np-lyrics-btn" class="skip-btn" title="Synced Lyrics" aria-label="Toggle Lyrics">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="13" y2="12"/></svg>
+          </button>
+          <button id="np-sleep-btn" class="skip-btn" title="Sleep Timer" aria-label="Sleep Timer">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="np-artwork-wrap">
+      <!-- Artwork Stage (Default) -->
+      <div id="np-artwork-wrap" class="np-artwork-wrap">
         <img id="np-cover" src="assets/logo.svg" alt="Album Artwork" />
+      </div>
+
+      <!-- Synced Karaoke Lyrics Stage (Toggled via Lyrics Button) -->
+      <div id="np-lyrics-wrap" class="np-lyrics-wrap hidden">
+        <div id="np-lyrics-scroll" class="np-lyrics-scroll">
+          <p class="lyric-status">Tap a song to load synced lyrics...</p>
+        </div>
       </div>
 
       <div class="np-meta">
@@ -242,14 +283,21 @@
         </div>
       </div>
 
-      <div class="volume-control">
-        <svg class="ui-icon volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8" />
-      </div>
+      <div class="player-right-tools">
+        <button id="sleep-timer-btn" class="sleep-pill-btn" title="Sleep Timer" aria-label="Sleep Timer">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="sleep-countdown-label" class="hidden"></span>
+        </button>
 
-      <button id="close-player-btn" class="close-player-btn" title="Close Player" aria-label="Close Player">
-        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-      </button>
+        <div class="volume-control">
+          <svg class="ui-icon volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8" />
+        </div>
+
+        <button id="close-player-btn" class="close-player-btn" title="Close Player" aria-label="Close Player">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
     </div>
   </footer>
 
