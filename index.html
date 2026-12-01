@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SONGZ // Sound Archive</title>
+  <title>SONGZ</title>
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -18,8 +18,13 @@
   <div id="gate-modal" class="modal hidden">
     <div class="modal-card gate-card">
       <div class="modal-header">
-        <h3 id="gate-title">🔒 Access Required</h3>
-        <button id="close-gate-btn" class="close-player-btn" title="Close">✕</button>
+        <h3 id="gate-title" class="modal-title-row">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Access Required</span>
+        </h3>
+        <button id="close-gate-btn" class="close-player-btn" title="Close" aria-label="Close">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <p id="gate-desc" class="modal-desc">
         Enter the access password to connect and stream from Spotify.
@@ -46,11 +51,17 @@
         <button class="tab-btn" data-tab="artists">Top Artists</button>
         <button class="tab-btn" data-tab="playlists">Playlists</button>
         <button class="tab-btn" data-tab="recent">Recently Played</button>
-        <button class="tab-btn" data-tab="search">🔍 Search</button>
+        <button class="tab-btn" data-tab="search">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search</span>
+        </button>
       </div>
 
       <div class="nav-right">
-        <div id="sdk-status" class="sdk-badge hidden" title="Spotify Web Playback SDK Status">● Connecting Player...</div>
+        <div id="sdk-status" class="sdk-badge hidden" title="Spotify Web Playback SDK Status">
+          <span class="status-dot"></span>
+          <span id="sdk-status-text">Connecting Player...</span>
+        </div>
         <div id="user-badge" class="user-badge hidden">
           <img id="user-avatar" src="" alt="Profile" />
           <span id="user-name">User</span>
@@ -80,24 +91,36 @@
       <div class="dashboard-header">
         <div>
           <h2 id="section-title">Top Rotation</h2>
-          <p id="section-subtitle" class="subtitle">Click ♥ to save/remove from Liked Songs • Click any card to play queue</p>
+          <p id="section-subtitle" class="subtitle">Save tracks to Liked Songs or click any card to start playback</p>
         </div>
         <div class="header-controls">
-          <button id="play-all-btn" class="btn-primary hidden">▶ Play Queue</button>
-          <button id="copy-token-btn" class="btn-outline" title="Get your Refresh Token for config.js so you never need to log in on any browser">🔑 Permanent Token</button>
+          <button id="play-all-btn" class="btn-primary hidden">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>Play Queue</span>
+          </button>
+          <button id="copy-token-btn" class="btn-outline" title="Get your Refresh Token for config.js so you never need to log in on any browser">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <span>Permanent Token</span>
+          </button>
           <div class="time-filters" id="time-filters">
             <button class="filter-btn active" data-range="short_term">4 Weeks</button>
             <button class="filter-btn" data-range="medium_term">6 Months</button>
             <button class="filter-btn" data-range="long_term">All Time</button>
           </div>
-          <button id="back-playlists-btn" class="btn-outline hidden">← Back to Playlists</button>
+          <button id="back-playlists-btn" class="btn-outline hidden">
+            <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Back to Playlists</span>
+          </button>
         </div>
       </div>
 
       <!-- Full Spotify Catalog Search Bar -->
       <div id="search-bar-wrapper" class="search-wrapper hidden">
         <input type="text" id="spotify-search-input" placeholder="Search any song, artist, or album on Spotify..." autocomplete="off" />
-        <button id="spotify-search-btn" class="btn-primary">Search</button>
+        <button id="spotify-search-btn" class="btn-primary">
+          <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Search</span>
+        </button>
       </div>
 
       <div id="content-grid" class="tracks-grid"></div>
@@ -109,7 +132,9 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3>Always-On Mode (Any Browser)</h3>
-        <button id="close-modal-btn" class="close-player-btn">✕</button>
+        <button id="close-modal-btn" class="close-player-btn" aria-label="Close">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
       </div>
       <p class="modal-desc">
         Paste your personal <strong>Refresh Token</strong> into <code>js/config.js</code> so SONGZ authenticates with your Spotify Premium account automatically on any browser without needing Spotify logged in:
@@ -126,7 +151,7 @@
     </div>
   </div>
 
-  <!-- Sticky Bottom Full-Track Premium Player with Prev / Play-Pause / Next -->
+  <!-- Sticky Bottom Full-Track Premium Player -->
   <footer id="player-bar" class="player-bar hidden">
     <div class="player-content">
       <div class="player-track">
@@ -139,9 +164,18 @@
 
       <div class="player-controls">
         <div class="transport-buttons">
-          <button id="prev-btn" class="skip-btn" title="Previous Song">⏮</button>
-          <button id="play-pause-btn" class="play-btn" title="Play / Pause">▶</button>
-          <button id="next-btn" class="skip-btn" title="Next Song">⏭</button>
+          <button id="shuffle-btn" class="skip-btn" title="Shuffle: Off" aria-label="Shuffle">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+          </button>
+          <button id="prev-btn" class="skip-btn" title="Previous Song" aria-label="Previous Song">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><rect x="5" y="4" width="2.5" height="16" rx="1"/></svg>
+          </button>
+          <button id="play-pause-btn" class="play-btn" title="Play / Pause" aria-label="Play or Pause">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <button id="next-btn" class="skip-btn" title="Next Song" aria-label="Next Song">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><rect x="16.5" y="4" width="2.5" height="16" rx="1"/></svg>
+          </button>
         </div>
         <div class="progress-wrapper">
           <span id="current-time">0:00</span>
@@ -153,11 +187,13 @@
       </div>
 
       <div class="volume-control">
-        <span>🔊</span>
+        <svg class="ui-icon volume-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
         <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.8" />
       </div>
 
-      <button id="close-player-btn" class="close-player-btn" title="Close Player">✕</button>
+      <button id="close-player-btn" class="close-player-btn" title="Close Player" aria-label="Close Player">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
   </footer>
 
